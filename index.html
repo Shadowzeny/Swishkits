@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swishkits - Card Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>Swishkits</h1>
+            <div class="game-controls">
+                <button id="newGameBtn">New Game</button>
+                <select id="aiCount">
+                    <option value="1">1 AI Player</option>
+                    <option value="2">2 AI Players</option>
+                    <option value="3">3 AI Players</option>
+                </select>
+                <button id="howToPlayBtn">How to Play</button>
+            </div>
+        </header>
+
+        <main class="game-board">
+            <!-- AI Players Area -->
+            <section class="ai-players-area">
+                <div class="ai-player" id="ai1">
+                    <h3>AI Player 1</h3>
+                    <div class="ai-hand" id="ai1-hand"></div>
+                    <div class="card-count">Cards: <span id="ai1-count">0</span></div>
+                </div>
+                <div class="ai-player" id="ai2">
+                    <h3>AI Player 2</h3>
+                    <div class="ai-hand" id="ai2-hand"></div>
+                    <div class="card-count">Cards: <span id="ai2-count">0</span></div>
+                </div>
+                <div class="ai-player" id="ai3">
+                    <h3>AI Player 3</h3>
+                    <div class="ai-hand" id="ai3-hand"></div>
+                    <div class="card-count">Cards: <span id="ai3-count">0</span></div>
+                </div>
+            </section>
+
+            <!-- Game Play Area -->
+            <section class="play-area">
+                <div class="deck-pile">
+                    <div class="deck" id="drawPile">
+                        <div class="card-back">Draw</div>
+                    </div>
+                    <div class="deck-info">Deck: <span id="deckCount">0</span></div>
+                </div>
+                
+                <div class="discard-pile">
+                    <div class="discard" id="discardPile">
+                        <div class="card-placeholder">Discard</div>
+                    </div>
+                    <div class="current-suit">Current: <span id="currentSuit">None</span></div>
+                </div>
+
+                <div class="game-info">
+                    <div class="current-turn">Current Turn: <span id="currentPlayer">None</span></div>
+                    <div class="direction">Direction: <span id="direction">→</span></div>
+                    <div class="message" id="gameMessage">Welcome to Swishkits!</div>
+                </div>
+            </section>
+
+            <!-- Player Area -->
+            <section class="player-area">
+                <h3>Your Hand</h3>
+                <div class="player-hand" id="playerHand"></div>
+                <div class="player-controls">
+                    <button id="drawCardBtn">Draw Card</button>
+                    <button id="passBtn" disabled>Pass Turn</button>
+                    <div class="suit-selector" id="suitSelector" style="display: none;">
+                        <h4>Choose a suit:</h4>
+                        <button class="suit-btn" data-suit="hearts">♥ Hearts</button>
+                        <button class="suit-btn" data-suit="diamonds">♦ Diamonds</button>
+                        <button class="suit-btn" data-suit="clubs">♣ Clubs</button>
+                        <button class="suit-btn" data-suit="spades">♠ Spades</button>
+                    </div>
+                    <div class="joker-selector" id="jokerSelector" style="display: none;">
+                        <h4>Choose a card for Joker:</h4>
+                        <div class="card-selection">
+                            <div class="rank-selection">
+                                <h5>Rank:</h5>
+                                <select id="jokerRank">
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                    <option value="9">9</option>
+                                    <option value="10">10</option>
+                                    <option value="J">J (Skip)</option>
+                                    <option value="Q">Q (Draw 2)</option>
+                                    <option value="K">K (Draw 4 Wild)</option>
+                                    <option value="A">A (Wild)</option>
+                                </select>
+                            </div>
+                            <div class="suit-selection">
+                                <h5>Suit:</h5>
+                                <button class="joker-suit-btn" data-suit="hearts">♥ Hearts</button>
+                                <button class="joker-suit-btn" data-suit="diamonds">♦ Diamonds</button>
+                                <button class="joker-suit-btn" data-suit="clubs">♣ Clubs</button>
+                                <button class="joker-suit-btn" data-suit="spades">♠ Spades</button>
+                            </div>
+                        </div>
+                        <button id="confirmJokerBtn">Play Joker</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Game Over Modal -->
+        <div class="modal" id="gameOverModal" style="display: none;">
+            <div class="modal-content">
+                <h2>Game Over!</h2>
+                <p id="winnerMessage"></p>
+                <button id="playAgainBtn">Play Again</button>
+            </div>
+        </div>
+
+        <!-- How To Play Modal -->
+        <div class="modal" id="howToPlayModal" style="display: none;">
+            <div class="modal-content rules-content">
+                <h2>How to Play</h2>
+                <p>Be the first to empty your hand. Play a card that matches the suit or rank on the discard pile, or play a wild.</p>
+                <h3>Turn Actions</h3>
+                <ol>
+                    <li>Play one card that matches the current suit or rank, or any wild/Joker.</li>
+                    <li>If you cannot play, draw one card. If you still cannot play, end your turn.</li>
+                    <li>Pending draws from Queens/Kings must be taken unless you stack the same rank.</li>
+                </ol>
+                <h3>Special Cards</h3>
+                <ul>
+                    <li><strong>10:</strong> Reverse direction.</li>
+                    <li><strong>J:</strong> Skip next player.</li>
+                    <li><strong>Q:</strong> Next player draws 2 (stackable).</li>
+                    <li><strong>K:</strong> Wild + draw 4; choose the suit (stackable).</li>
+                    <li><strong>A:</strong> Wild; choose the suit.</li>
+                    <li><strong>Joker:</strong> Becomes any card (rank + suit) you choose.</li>
+                </ul>
+                <h3>Winning</h3>
+                <p>Play your last card to win. If an AI reaches zero cards first, they win.</p>
+                <button id="closeHowToPlayBtn" style="margin-top: 20px;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
